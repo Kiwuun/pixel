@@ -1,5 +1,6 @@
 #include <math.h>
 #include <stdlib.h>
+#include <stdio.h>
 #include "raylib.h"
 #include "vector.h"
 #include "math.h"
@@ -98,6 +99,7 @@ void init_state(pixel_state *state) {
   state->current_color = WHITE;
   state->current_size = 20;
   state->pixels = NULL;
+  state->hide_ui = false;
 }
 
 void drawColorWheel() {
@@ -191,17 +193,27 @@ while (!WindowShouldClose() && size == 0) {
   {
     BeginDrawing();
       ClearBackground(BLACK);
-      drawColorWheel();
-      DrawText(TextFormat("Resolution: %zux%zu", state->current_size, state->current_size), 30, 30, 20, WHITE);
-      DrawText(TextFormat("Color: %s", ColorToString(state->current_color)), 30, 60, 20, WHITE);
 
-      if(insideWheel() && IsMouseButtonPressed(MOUSE_BUTTON_LEFT)) {
+      if(IsKeyPressed(KEY_H)) {
+        state->hide_ui = state->hide_ui ? false : true;
+        printf("Hide UI %d", state->hide_ui);
+      }
+      
+      if(!state->hide_ui) {
+        drawColorWheel();
+        DrawText(TextFormat("Resolution: %zux%zu", state->current_size, state->current_size), 30, 30, 20, WHITE);
+        DrawText(TextFormat("Color: %s", ColorToString(state->current_color)), 30, 60, 20, WHITE);
+      }
+
+      bool over_wheel = !state->hide_ui && insideWheel();
+
+      if(over_wheel && IsMouseButtonPressed(MOUSE_BUTTON_LEFT)) {
         state->current_color = named_colors[wheelIndex()].c;
       }
 
-      if(!insideWheel()) {
+      if (!over_wheel) {
         storePixel(pixels, createPixel(state));
-      } 
+      }
 
       drawPixels(pixels);
     EndDrawing();
